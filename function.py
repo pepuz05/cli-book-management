@@ -4,41 +4,42 @@ def mostra_libreria(libreria):
         print("la libreria è vuota")
         return
     for libro in libreria:
-        print(f'{libro["titolo"]} - {libro["autore"]} ({libro["anno"]}) - numeri: {libro["numeri"]}')
+        print(f'{libro["titolo"]} - {libro["autore"]} ({libro["anno"]}) - volume: {libro["volume"]}')
 
 def aggiungi_libro(libreria): #chiede titolo, autore e anno e chiama chiedi capitoli(), poi aggiunge il libro alla libreria
     titolo = input("inserisci il titolo: ").lower().title().strip()
     autore = input("inserisci l'autore: ").lower().title().strip()
-    anno = input("inserisci l'anno: ").strip()
-    numero = chiedi_capitoli()
+    anno = chiedi_anno("inserisci l'anno: ")
+    numero = chiedi_capitoli(True)
 
-    libreria.append({"titolo":titolo, "autore":autore, "anno":anno, "numeri":numero})
+    libreria.append({"titolo":titolo, "autore":autore, "anno":anno, "volume":numero})
     print("libro aggiunto!")
 
-def chiedi_capitoli():
-    risposta = chiedi_si_no("é un volume unico?")
-    numero = []
-    if risposta == True:
-        numero.append(1)
-    else:
-        modalita = chiedi_modalita("vuoi aggiungerli manualmente o in blocco?")
-        if modalita == True:
-            while True:
-                num = input("Inserisci il numero o digita [stop]: ").strip()
-                if num.lower() == "stop":
-                    return numero
-                if num.isdigit():
-                    numero.append(int(num))
-                else: print("inserisci un numero")
+def chiedi_anno(domanda):
+    while True:
+        data = input(domanda).strip()
+        if data.isdigit():
+            if int(data) <= 2027 and int(data) > 0:
+                return data
+        print("inserisci una data valida")
+
+def chiedi_int(domanda):
+    while True:
+        num = input(domanda).strip()
+        if num.isdigit():
+                return int(num)
+        print("inserisci una numero")
+
+def chiedi_capitoli(verifica):
+    if verifica:
+        risposta = chiedi_si_no("é un volume unico?")
+        if risposta == True:
+            volume = 1
         else:
-            while True:
-                num = input("quanti numeri hai: ").strip()
-                if num.isdigit() and int(num) > 0:
-                    for i in range(int(num)):
-                        numero.append(i + 1)
-                    break
-                print("inserisci un numero")
-    return numero
+            volume = chiedi_int("inserisci il numero del volume:  ")
+        return volume
+    volume = chiedi_int("inserisci il numero del volume:  ")
+    return volume
 
 def chiedi_si_no(domanda): #ritorna True per si Flase per no, chiede una domanda come parametro
     risposta = input(domanda + " [si/no]: ").lower().strip()
@@ -50,71 +51,75 @@ def chiedi_si_no(domanda): #ritorna True per si Flase per no, chiede una domanda
         else:
             risposta = input("inserisci risposta valida [si/no]: ")
 
-def chiedi_modalita(domanda): #ritorna True per man False per bloc, chiede una domanda come parametro 
-    risposta = input(domanda + " [man/bloc]: ").lower().strip()
-    while True:
-        if risposta in ("man","m"):
-            return True
-        elif risposta in ("bloc","b"):
-            return False
-        else:
-            risposta = input("inserisci risposta valida [man/bloc]: ")
-
 def rimuovi_libro(libreria):
-    while True:
-        titolo = input("quale libro vuoi rimuovere? altrimenti[annulla] ").lower().title().strip()
-        if titolo == "Annulla":
+    libro = seleziona_volume(libreria,seleziona_titolo(libreria))
+    if libro is None:   
             return
-        else:
-            for d in libreria:
-                if d["titolo"] == titolo:
-                    conferma = chiedi_si_no("vuoi davvero eliminare: " + d["titolo"])
-                    if conferma == True:
-                        libreria.remove(d)
-                        return
-                    else:
-                        return
-            print("titolo non trovato")
-
-def seleziona_libro(libreria):
+    libreria.remove(libro)
+    
+def seleziona_titolo(libreria):
     while True:
-            titolo = input("quale libro vuoi modificare? altrimenti[annulla] ").lower().title().strip()
+            titolo = input("Indica il titolo del libro: altrimenti[annulla] ").lower().title().strip()
             if titolo == "Annulla":
                 return
             else:
                 for d in libreria:
                     if d["titolo"] == titolo:
-                        conferma = chiedi_si_no("vuoi davvero modificare: " + d["titolo"])
+                        conferma = chiedi_si_no(d["titolo"] + " é il libro giusto?")
                         if conferma == True:
-                            return d
+                            return d["titolo"]
                         else: 
                             return
                 print("titolo non trovato")
 
+def controlla_volume(domanda, check):
+    while True:
+        num = input(domanda).strip()
+        if num.isdigit() and int(num) in check:
+                return int(num)
+        print("non possiedi quel volume, riprova")
+
+def seleziona_volume(libreria,titolo):
+    if titolo is None:
+        return
+    check = []
+    for libro in libreria:
+        if libro["titolo"] == titolo:
+            check.append(libro["volume"])
+    numero = controlla_volume("seleziona il volume" + str(check) + ": ", check)
+    for libro in libreria:
+        if libro["titolo"] == titolo and libro["volume"] == numero:
+            return libro
 
 def seleziona_modifica():
     while True:
-        selezione = input("[titolo / autore / anno / numeri]\nCosa vuoi modificare? ").strip().lower()
+        selezione = input("\n[0] titolo\n[1] autore\n[2] anno\n[3] volume \nCosa vuoi modificare: ").strip().lower()
         match selezione:
-            case "titolo":
-                return selezione
-            case "autore":
-                return selezione
-            case "anno":
-                return selezione
-            case "numeri":
-                return selezione
+            case "0":
+                return "titolo"
+            case "1":
+                return "autore"
+            case "2":
+                return "anno"
+            case "3":
+                return "volume"
             case _:
                 print("scelta non valida")
 
 def modifica_libro(libreria):
-    libro = seleziona_libro(libreria)
-    if libro is None:   # l'utente ha annullato
+    libro = seleziona_volume(libreria,seleziona_titolo(libreria))
+    if libro is None:   
         return
     tipo_modifica = seleziona_modifica()
     if tipo_modifica == "numeri":
-        libro["numeri"] = chiedi_capitoli()
+        libro["volume"] = chiedi_capitoli(False)
     elif tipo_modifica == "anno":
-        libro[tipo_modifica] = input("inserisci il nuovo " + tipo_modifica + ": ").strip()
+        libro[tipo_modifica] = chiedi_anno("inserisci il nuovo anno: ")
     else:
         libro[tipo_modifica] = input("inserisci il nuovo " + tipo_modifica + ": ").lower().strip().title()
+
+# def aggiungi_volume(libreria): #duplica un libro cambiandone il volume
+#     titolo = input("inserisci il titolo: ").lower().title().strip()
+#     autore = input("inserisci l'autore: ").lower().title().strip()
+#     anno = chiedi_anno("inserisci l'anno: ")
+#     numero = chiedi_capitoli()
