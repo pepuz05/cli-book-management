@@ -1,3 +1,4 @@
 # cli-book-management
-A simple Python command-line app to manage your personal library: add, edit, remove and list books with title, author, year and owned volumes. Data is saved locally as JSON.
-This is my first project in Python; I hope you like it. Any advice is welcome.
+Un semplice programma Python da riga di comando per gestire la tua libreria personale: aggiungi, modifica, rimuovi ed elenca i libri con titolo, autore, anno e volumi posseduti. 
+I dati vengono salvati localmente in formato JSON.
+Questo è il mio primo progetto in Python: spero che ti piaccia. Ogni consiglio è ben accetto.
