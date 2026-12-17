@@ -1,8 +1,7 @@
 def mostra_libreria(libreria):
+    if vuota(libreria):
+            return
     print()
-    if not libreria:
-        print("la libreria è vuota")
-        return
     for libro in libreria:
         print(f'{libro["titolo"]} - {libro["autore"]} ({libro["anno"]}) - volume: {libro["volume"]}')
 
@@ -52,6 +51,8 @@ def chiedi_si_no(domanda): #ritorna True per si Flase per no, chiede una domanda
             risposta = input("inserisci risposta valida [si/no]: ")
 
 def rimuovi_libro(libreria):
+    if vuota(libreria):
+            return
     libro = seleziona_volume(libreria,seleziona_titolo(libreria))
     if libro is None:   
             return
@@ -86,11 +87,16 @@ def seleziona_volume(libreria,titolo):
     for libro in libreria:
         if libro["titolo"] == titolo:
             check.append(libro["volume"])
-    numero = controlla_volume("seleziona il volume" + str(check) + ": ", check)
-    for libro in libreria:
-        if libro["titolo"] == titolo and libro["volume"] == numero:
-            return libro
-
+    if len(check) != 1:
+        numero = controlla_volume("seleziona il volume" + str(check) + ": ", check)
+        for libro in libreria:
+            if libro["titolo"] == titolo and libro["volume"] == numero:
+                return libro
+    else:
+        for libro in libreria:
+            if libro["titolo"] == titolo and libro["volume"] == check[0]:
+                return libro
+    
 def seleziona_modifica():
     while True:
         selezione = input("\n[0] titolo\n[1] autore\n[2] anno\n[3] volume \nCosa vuoi modificare: ").strip().lower()
@@ -107,6 +113,8 @@ def seleziona_modifica():
                 print("scelta non valida")
 
 def modifica_libro(libreria):
+    if vuota(libreria):
+            return
     libro = seleziona_volume(libreria,seleziona_titolo(libreria))
     if libro is None:   
         return
@@ -118,8 +126,9 @@ def modifica_libro(libreria):
     else:
         libro[tipo_modifica] = input("inserisci il nuovo " + tipo_modifica + ": ").lower().strip().title()
 
-# def aggiungi_volume(libreria): #duplica un libro cambiandone il volume
-#     titolo = input("inserisci il titolo: ").lower().title().strip()
-#     autore = input("inserisci l'autore: ").lower().title().strip()
-#     anno = chiedi_anno("inserisci l'anno: ")
-#     numero = chiedi_capitoli()
+def vuota(libreria):
+    if len(libreria) == 0:
+        print("\nLa libreria é vuota")
+        return True
+    else:
+        return False
